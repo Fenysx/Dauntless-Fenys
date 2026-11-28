@@ -83,8 +83,13 @@
     try{
       const result=await window.launcher.hostReadiness();
       if(!result?.ok)throw Error(result?.error||'Não foi possível verificar o host.');
-      const ts=await window.launcher.tailscaleStatus();
-      const vpn=ts?.ok?ts:null;
+      // VPN discovery is optional for LAN/public hosting and local service controls.
+      // A failed refresh must also clear the previous VPN state before enabling actions.
+      let vpn=null;
+      try{
+        const ts=await window.launcher.tailscaleStatus();
+        if(ts?.ok)vpn=ts;
+      }catch{}
       state={...result,tailscale:vpn};
       $('tailscale-host-address').value=vpn?.connected?vpn.address+':61000':'';
       message('tailscale-state',vpn?.message||'Não foi possível verificar o Tailscale. Tente novamente.');
@@ -96,7 +101,7 @@
         if(value){
           const option=document.createElement('option');option.value=value;choices.append(option);
           if($('google-network-address').value!==value)$('google-network-address').value=value;
-        }
+        }else $('google-network-address').value='';
         $('google-network-address-fields').hidden=false;
       }
       if($('google-network-mode').value==='lan'){

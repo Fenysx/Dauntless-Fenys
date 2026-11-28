@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
+      - name: Validar o launcher no Windows antes de empacotar
+        run: npm test
       - name: Gerar instalador Windows
         run: npm run build:win
       - name: Salvar instalador

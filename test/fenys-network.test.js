@@ -26,6 +26,11 @@ test('acesso LAN exige origem privada direta e recusa cabeçalhos de proxy',()=>
  for(const name of ['via','forwarded','x-forwarded-for','x-forwarded-host','x-real-ip','x-dauntless-gateway'])assert.equal(lanRequest({...req,headers:{[name]:'anything'}}),false);
 });
 test('HTTPS real e ponte local protegem API, corpo, QoS, destino TLS e chat WebSocket',async t=>{
+ // These HTTPS fixtures resolve public.test to loopback; an external environment
+ // proxy cannot resolve that test-only mapping. Keep normal TLS verification.
+ const previousAgent=https.globalAgent,fixtureAgent=new https.Agent();
+ https.globalAgent=fixtureAgent;
+ t.after(()=>{fixtureAgent.destroy();https.globalAgent=previousAgent;});
  const chat=http.createServer();chat.on('upgrade',(req,socket)=>{const accept=crypto.createHash('sha1').update(req.headers['sec-websocket-key']+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');socket.on('data',d=>socket.write(d));socket.on('error',()=>{});socket.on('end',()=>socket.destroy());});const chatPort=await listen(chat);
  const gateway=createGateway((req,res)=>{let body='';req.on('data',d=>body+=d);req.on('end',()=>{res.setHeader('content-type','application/json');res.end(JSON.stringify(req.url==='/candidate/regions'?{payload:{regionUrls:['http://127.0.0.1:61000/QoS']}}:{url:req.url,body,public:req.dluPublic,via:req.headers.via,gameKey:req.headers['x-undaunted-gameserver-apikey']||null}));});},{...tls,chatPort});const port=await listen(gateway);
  const relay=await startRelay('https://public.test:'+port,{ca:tls.cert,lookup});

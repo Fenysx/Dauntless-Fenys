@@ -58,7 +58,7 @@ A interface apresenta **Servidor local**, **Servidores da comunidade** e a opç�
 - Metagame e DeployServer compiláveis; partidas nativas dependem do cliente Windows 1.4.4.
 - Servidor local e servidores da comunidade, com catálogo, convites Google por e-mail/nome de usuário e sino de notificações; permissões de entrada livre ou por convite Google. O progresso continua vinculado ao Supabase. Hospedagem externa exige HTTPS público e portas UDP alcançáveis. Veja [guia da comunidade](docs/COMUNIDADE.md).
 - O login Google real foi confirmado no launcher; o vínculo do personagem antigo e as partidas em VPS ainda precisam ser testados antes de considerar a migração finalizada.
-- Testes automatizados de API e progresso entre dois Metagames disponíveis. Login Google real, partida em dois PCs e partida via Wine ainda precisam de validação prática.
+- Beta.15: corrigidas as falhas dos testes da main e o painel local quando a consulta Tailscale falha. Testes de API e progresso entre Metagames usam identidades isoladas; vínculo/recuperação do personagem real, partida em dois PCs e partida via Wine continuam pendentes.
 - O instalador do launcher não embute toda a base nem instala automaticamente o jogo.
 
 [Releases](https://github.com/Fenysx/Dauntless-Fenys/releases) · [Guia do launcher](docs/GUIA-LAUNCHER.md) · [Limitações e testes](docs/DESENVOLVIMENTO.md)

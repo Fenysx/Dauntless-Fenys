@@ -12,7 +12,7 @@ function makeHarness(readiness,addresses){
   return elements.get(id);
  };
  const document={getElementById:elt,createElement:()=>({value:''})};
- const launcher={hostReadiness:async()=>({ok:true,...readiness}),localAddresses:async()=>({addresses})};
+ const launcher={hostReadiness:async()=>({ok:true,...readiness}),localAddresses:async()=>({addresses}),tailscaleStatus:async()=>({ok:true,connected:false,message:'Tailscale não conectado'})};
  const window={launcher};
  const context=vm.createContext({document,window,operating:false,action:async()=>{},setScreen:()=>{},playersRefresh:async()=>{},setInterval:()=>1});
  vm.runInContext(source,context,{filename:'host-wizard-ui.js'});
@@ -64,4 +64,42 @@ test('o servidor basico ligado nao e tratado como erro quando Google ainda nao e
  assert.equal(elt('google-host-activate').disabled,true);
  assert.match(elt('host-overview').textContent,/Servidor ligado neste PC/);
  assert.doesNotMatch(elt('host-overview').textContent,/Google pendente|Supabase|autorizaç/i);
+});
+
+test('falha da consulta Tailscale preserva ativacao LAN e controles do servidor local',async()=>{
+ const {elt,window}=makeHarness(ready,['192.168.0.7']);
+ window.launcher.tailscaleStatus=async()=>{throw Error('VPN indisponível');};
+ await window.hostWizard.refresh();
+ assert.equal(elt('google-network-address').value,'192.168.0.7:61000');
+ assert.equal(elt('google-host-activate').disabled,false);
+ assert.equal(elt('host-stop').disabled,false);
+ assert.match(elt('host-overview').textContent,/Servidor ligado neste PC/);
+ assert.match(elt('tailscale-state').textContent,/Não foi possível verificar/);
+});
+
+test('perda do Tailscale limpa IP anterior e impede ativacao e convite privados',async()=>{
+ const state={...ready,googleActive:true,networkMode:'tailscale',advertisedAddress:'100.64.1.20:61000'};
+ const {elt,window}=makeHarness(state,['192.168.0.7']);
+ elt('google-network-mode').value='tailscale';
+ window.launcher.tailscaleStatus=async()=>({ok:true,connected:true,address:'100.64.1.20',message:'Conectado'});
+ await window.hostWizard.refresh();
+ assert.equal(elt('host-player-invite-generate').disabled,false);
+ assert.equal(elt('tailscale-host-address').value,'100.64.1.20:61000');
+ window.launcher.tailscaleStatus=async()=>{throw Error('Consulta interrompida');};
+ await window.hostWizard.refresh();
+ assert.equal(elt('tailscale-host-address').value,'');
+ assert.equal(elt('google-network-address').value,'');
+ assert.equal(elt('google-lan-ip-suggestions').options.length,0);
+ assert.equal(elt('google-host-activate').disabled,true);
+ assert.equal(elt('host-player-invite-generate').disabled,true);
+ assert.equal(elt('host-stop').disabled,false);
+});
+
+test('falha da VPN nao impede ligar servidor local desligado',async()=>{
+ const {elt,window}=makeHarness({...ready,servicesReady:false,managedServices:false},[]);
+ window.launcher.tailscaleStatus=async()=>({ok:false,error:'VPN indisponível'});
+ await window.hostWizard.refresh();
+ assert.equal(elt('host-start').disabled,false);
+ assert.equal(elt('google-host-activate').disabled,true);
+ assert.match(elt('host-overview').textContent,/Servidor desligado/);
 });

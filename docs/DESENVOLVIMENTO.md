@@ -33,7 +33,7 @@ Na raiz:
 npm test
 ```
 
-Os testes unitários incluem transporte HTTPS/WSS, política de rotas públicas e restauração após falha na troca de rede. O workflow principal os executa em Windows e Ubuntu. Eles cobrem protocolos, convites, cancelamento/login, sessões, snapshots, proteção de arquivos, configuração e runtime do jogo.
+Os 166 testes unitários da beta.15 incluem transporte HTTPS/WSS, política de rotas públicas, restauração após falha na troca de rede e hospedagem local quando a consulta Tailscale falha. O workflow principal os executa em Ubuntu; a geração do instalador Windows também os executa antes de empacotar. Eles cobrem protocolos, convites, cancelamento/login, sessões, snapshots, proteção de arquivos, configuração e runtime do jogo.
 
 Para testar a integração em um **checkout limpo**:
 
@@ -64,7 +64,7 @@ npm run build:win
 npm run build:linux
 ```
 
-Os arquivos saem em `release/`. O empacotamento inclui `src`, metadados e licenças do launcher; **não inclui** o cliente proprietário, as credenciais ou toda a árvore do servidor. O workflow de instaladores usa Windows e Linux. Publicar release é uma etapa separada com conferência dos testes e do commit de origem.
+Os arquivos saem em `release/`. O empacotamento inclui `src`, metadados e licenças do launcher; **não inclui** o cliente proprietário, as credenciais ou toda a árvore do servidor. O workflow atual gera o instalador Windows sob demanda, para controlar o uso do GitHub Actions. Os pacotes Linux podem ser compilados pelo comando acima, mas não são gerados por esse workflow. Publicar release é uma etapa separada com conferência dos testes e do commit de origem.
 
 ## Código nativo da DLL
 

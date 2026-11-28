@@ -91,19 +91,16 @@ jobs:
           files: |
             release-assets/*.exe
           body: |
-            ## Dauntless Launcher Ultimate — versão beta
-            Launcher comunitário para Dauntless Revived.
+            ## Dauntless Launcher Ultimate — 1.8.0-beta.15
 
-            **Hospedagem simplificada 1.8.0-beta.14:** aba Hospedar servidor com duas etapas: ligar o servidor e compartilhar com convidados ou com o público. Estado confirmado pela rota Google do Metagame, sem liberar botões por configuração salva. Conexões, credenciais e diagnóstico avançados ficam recolhidos; jogar no PC continua sem Google ou Tailscale. Veja `docs/HOSPEDAGEM-SIMPLES.md`.
-            **Diagnóstico 1.8.0-beta.4:** Atividades explica falhas da Ramsgate/porta 8777 (código Windows 0xC000013A) e rotas Google não integradas, sem atribuir a causa sem confirmação. Verificação do servidor confere DLLs nativas, executável e RAM livre. Ativação LAN agora mostra e sugere os IPv4 locais, evitando o campo oculto na primeira configuração. Veja `docs/DIAGNOSTICO-RAMSGATE.md`.
-            **Interface 1.8.0-beta.3:** a aba Escolher servidor mostra somente Servidor local e Servidores da comunidade. A administração Google, sincronização e publicação HTTPS agora ficam na aba Hospedar servidor. O launcher informa quando o host ainda usa LAN/rede privada e não pode ser publicado. As instruções Tailscale antigas foram retiradas das telas normais.
-            **Proteções 1.8.0-beta.2:** criar o primeiro personagem com Google exige confirmação e nome escolhido pelo jogador; quem já tem personagem deve vinculá-lo no host de origem. Se o servidor anterior estiver offline, a troca só prossegue após expirar o lease da nuvem, preservando o progresso.
-            **Novidades 1.8 beta:** seleção simplificada **Servidor local** / **Servidores da comunidade**. Catálogo de hosts Google públicos, sino para convites por e-mail Google ou nome de usuário, aceitação/recusa, políticas de entrada livre, convite e VIP manual. Hosts podem publicar o endereço HTTPS com assinatura do servidor já integrado.
-            **Hospedagem externa:** a API utiliza HTTPS com certificado válido, e as partidas dependem de IPv4 público acessível e UDP 8770–8777. O script `npm run host:run` permite executar os serviços em uma VPS Windows sem manter o Electron aberto. Consulte `docs/COMUNIDADE.md`.
-            **Contas antigas:** migração de personagem requer integração do servidor de origem e confirmação de saves. As telas antigas de Tailscale e convites por chave saíram do fluxo principal, mas continuam no código por compatibilidade.
-            **Segurança:** Supabase autentica o Google; o host valida permissões antes de admitir jogadores remotos. VIP significa autorização manual, sem cobrança automática.
-            **Limitações da versão de testes:** não há relay UDP, sistema de pagamento nem validação de partida real em dois PCs externos ou VPS. A operação depende de configuração do host e de sua rede.
+            **Correção de hospedagem:** uma falha ao consultar o Tailscale não interrompe os controles do servidor local nem a ativação LAN. No modo Tailscale, perder a conexão remove o IP exibido e bloqueia ativação e convites privados até reconectar.
 
-            Esta é uma pré-release destinada a testes, não uma versão final.
+            **Verificação:** 166 testes unitários; o instalador Windows só é empacotado após passar pelos testes nessa plataforma. A publicação também exige aprovação dos testes e da integração com Metagame no mesmo commit.
 
+            **Instalação:** baixe o `.exe` desta release e confira `v1.8.0-beta.15` na barra lateral. O código do atualizador permanente usa a versão do `package.json`, sem ficar preso a uma beta antiga. O jogo e os arquivos do servidor continuam separados do instalador.
 
+            **Estado do projeto:** Google/Supabase, modos LAN/Tailscale/HTTPS e servidores da comunidade continuam disponíveis. A recuperação por convite original e o novo download do jogo continuam na PR #30, ainda em rascunho.
+
+            **Validação prática pendente:** vínculo e recuperação do personagem real, partida entre dois PCs, portas UDP e Wine. Testes automatizados usam identidades isoladas e não comprovam esses cenários.
+
+            Esta release contém o instalador Windows. Pacotes Linux desta versão não são gerados pelo workflow atual. Versão beta destinada a testes.

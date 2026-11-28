@@ -1,2 +1,3 @@
-Solicitacao de build Windows para o Dauntless Launcher Ultimate.
-Commit das alteracoes: ccedb384.
+Solicitacao de build Windows para Dauntless Launcher Ultimate 1.8.0-beta.15.
+Data: 2026-11-28.
+Motivo: corrigir falhas da main e manter hospedagem local disponivel sem Tailscale.
